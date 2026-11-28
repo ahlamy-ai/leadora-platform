@@ -46,3 +46,21 @@ The LEADORA application source has been copied into this independent repository.
 - `reputation.html` provides a tenant-scoped review inbox, branch/location registry, rating summaries, and human-reviewed reply drafts.
 - Supabase tables `reputation_locations` and `reputation_reviews` store records with tenant membership RLS and owner/admin write controls.
 - The current release is manual-entry mode. Live Google Business Profile review import and reply publishing are **not enabled** until a Google OAuth application, API access, scopes, and secure token handling are configured and tested.
+
+### Google Business Profile connection setup
+
+The secure integration endpoint is deployed as Supabase Edge Function `google-business-reputation` (custom JWT validation; refresh tokens are encrypted before storage). Before merchants can connect:
+
+1. Request and receive Google Business Profile API access for the Google Cloud project, enable the Business Profile Account Management, Business Information and My Business APIs, and configure the OAuth consent screen. Google documents that API access approval is a prerequisite: https://developers.google.com/my-business/content/basic-setup
+2. Create a **Web application** OAuth client. Add this exact authorized redirect URI:
+   `https://abqgzquhuzxggmgqgcdf.supabase.co/functions/v1/google-business-reputation?action=callback`
+3. Add these Edge Function secrets in Supabase (never commit their values):
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+   - `GOOGLE_OAUTH_STATE_SECRET` (random high-entropy secret)
+   - `GOOGLE_TOKEN_ENCRYPTION_KEY` (base64-encoded 32 random bytes)
+   - `LEADORA_SITE_URL` = `https://ahlamy-ai.github.io/leadora-platform/`
+4. Each business owner signs in to LEADORA and explicitly grants the `business.manage` OAuth scope. The module can then list accounts/locations, sync reviews, and publish replies only after a separate confirmation.
+5. Google API access, OAuth consent verification, and a live merchant authorization remain external prerequisites; no live Google account has been connected or tested yet.
+
+Google review API reference: https://developers.google.com/my-business/content/review-data
