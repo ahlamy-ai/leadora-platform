@@ -40,3 +40,9 @@ In the LEADORA Supabase project, set the Auth Site URL to `https://ahlamy-ai.git
 ## Migration status
 
 The LEADORA application source has been copied into this independent repository. The original AHLAMY repository remains unchanged as a backup until the new deployment and backend integration are verified.
+
+## Reputation management
+
+- `reputation.html` provides a tenant-scoped review inbox, branch/location registry, rating summaries, and human-reviewed reply drafts.
+- Supabase tables `reputation_locations` and `reputation_reviews` store records with tenant membership RLS and owner/admin write controls.
+- The current release is manual-entry mode. Live Google Business Profile review import and reply publishing are **not enabled** until a Google OAuth application, API access, scopes, and secure token handling are configured and tested.
