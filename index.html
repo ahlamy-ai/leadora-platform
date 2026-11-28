@@ -32,6 +32,11 @@ section{padding:78px 0}.sectionHead{max-width:680px;margin-bottom:32px}.kicker{c
 
 </main>
 <script>
+// Populate the public preview with 150 clearly fictional sample contacts.
+const sampleFirstNames=["Jordan","Alex","Sam","Taylor","Morgan","Casey","Riley","Jamie","Avery","Cameron","Drew","Parker","Quinn","Reese","Skyler"];
+const sampleLastNames=["Davis","Morgan","Kim","Taylor","Brown","Wilson","Martin","Clark","Lewis","Walker"];
+const sampleLeadList=document.getElementById("sampleLeadList");
+if(sampleLeadList){for(let i=0;i<150;i++){const first=sampleFirstNames[i%sampleFirstNames.length],last=sampleLastNames[Math.floor(i/sampleFirstNames.length)],name=first+" "+last,initials=first[0]+last[0];const row=document.createElement("div");row.className="leadItem";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=initials;const details=document.createElement("div");const strong=document.createElement("b");strong.textContent=name;const small=document.createElement("small");small.textContent=i<3?["Website inquiry · sample record","Property question · sample record","Requested a call · sample record"][i]:"Sample lead · preview record";details.append(strong,small);const status=document.createElement("span");status.className="status";status.textContent=["New","Review","Follow-up"][i%3];row.append(avatar,details,status);sampleLeadList.appendChild(row);}}
 </script>
 <footer><div class="wrap foot"><span>© 2026 LEADORA. All rights reserved.</span><span>Independent, globally minded. Built around people and better follow-through.</span><a href="mailto:leadoraalbusiness@gmail.com">leadoraalbusiness@gmail.com</a></div></footer>
 </body></html>
