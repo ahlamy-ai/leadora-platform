@@ -32,7 +32,8 @@ let user=null,tenantId=null,locations=[],reviews=[];
 function note(msg){console.info('[LEADORA Reputation]',msg)}
 function setBusy(form,busy){form.querySelectorAll('button').forEach(b=>b.disabled=busy)}
 function refreshLocationSelects(){
-  const opts=locations.map(l=>'<option value="'+l.id+'">'+esc(l.business_name)+'</option>').join('');\n  if($('linkLocalLocation')) $('linkLocalLocation').innerHTML=opts||'<option value="">Add a LEADORA branch first</option>'; 
+  const opts=locations.map(l=>'<option value="'+l.id+'">'+esc(l.business_name)+'</option>').join('');
+  if($('linkLocalLocation')) $('linkLocalLocation').innerHTML=opts||'<option value="">Add a LEADORA branch first</option>'; 
   $('reviewLocation').innerHTML=opts||'<option value="">Add a location first</option>';
   $('locationFilter').innerHTML='<option value="all">All locations</option>'+opts;
   $('locations').innerHTML=locations.length?locations.map(l=>'<span class="locationChip">'+esc(l.business_name)+' · '+(l.connection_status==='connected'?'Google connected':'Manual mode')+'</span>').join(''):'<div class="empty">No locations added yet.</div>';
@@ -67,7 +68,8 @@ async function loadGoogleLocations(){
  $('googleLocation').innerHTML=(data.locations||[]).map(l=>'<option value="'+esc(l.name)+'">'+esc(l.title||l.name)+'</option>').join('')||'<option value="">No accessible locations</option>';
  googleMessage((data.locations||[]).length+' Google location(s) found.');
 }
-\nasync function loadWorkspace(){
+
+async function loadWorkspace(){
  const {data:members,error}=await db.from('tenant_members').select('tenant_id,role,tenants(name)').eq('user_id',user.id);
  if(error)throw error;
  const allowed=(members||[]).filter(m=>['owner','admin'].includes(m.role));
@@ -92,7 +94,8 @@ $('googleLoadAccounts').addEventListener('click',async()=>{try{await loadGoogleA
 $('googleLoadLocations').addEventListener('click',async()=>{try{await loadGoogleLocations()}catch(e){googleMessage(e.message)}});
 $('googleLinkLocation').addEventListener('click',async()=>{try{const localId=$('linkLocalLocation').value,googleName=$('googleLocation').value;if(!localId||!googleName)throw new Error('Choose both a LEADORA branch and a Google location');const {error}=await db.from('reputation_locations').update({google_account_location_name:googleName,connection_status:'connected',updated_at:new Date().toISOString()}).eq('id',localId).eq('tenant_id',tenantId);if(error)throw error;await loadData();googleMessage('Google location linked to the LEADORA branch.')}catch(e){googleMessage(e.message)}});
 $('googleSync').addEventListener('click',async()=>{try{const id=$('linkLocalLocation').value;if(!id)throw new Error('Choose a linked LEADORA branch');googleMessage('Synchronizing reviews…');const d=await googleCall('sync',{location_id:id});await loadData();googleMessage('Synchronized '+d.synced+' reviews.')}catch(e){googleMessage(e.message)}});
-\n$('tenantSelect').addEventListener('change',async e=>{tenantId=e.target.value;try{await loadData()}catch(err){alert(err.message)}});
+
+$('tenantSelect').addEventListener('change',async e=>{tenantId=e.target.value;try{await loadData()}catch(err){alert(err.message)}});
 $('reviewFilter').addEventListener('change',renderReviews);$('locationFilter').addEventListener('change',renderReviews);
 $('locationForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;setBusy(form,true);
@@ -119,7 +122,8 @@ $('reviews').addEventListener('click',async e=>{
  const draftId=e.target.dataset.draft,resolveId=e.target.dataset.resolve,publishId=e.target.dataset.publish;if(!draftId&&!resolveId&&!publishId)return;
  const r=reviews.find(x=>x.id===(draftId||resolveId||publishId));if(!r)return;
  if(draftId){$('tone').value='warm';$('replyContext').value='';prepareDraft(r);const reply=$('replyOutput').value;const {error}=await db.from('reputation_reviews').update({reply_draft:reply,reply_status:'drafted',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
- if(publishId){if(!r.reply_draft){alert('Prepare a reply draft first');return}if(!confirm('Publish this reply to the connected Google Business Profile?'))return;try{await googleCall('reply',{review_id:r.id,reply:r.reply_draft});await loadData();googleMessage('Reply published to Google.')}catch(err){alert(err.message)}}\n if(resolveId){if(!confirm('Mark this review as resolved after your team has addressed it?'))return;const {error}=await db.from('reputation_reviews').update({reply_status:'resolved',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
+ if(publishId){if(!r.reply_draft){alert('Prepare a reply draft first');return}if(!confirm('Publish this reply to the connected Google Business Profile?'))return;try{await googleCall('reply',{review_id:r.id,reply:r.reply_draft});await loadData();googleMessage('Reply published to Google.')}catch(err){alert(err.message)}}
+ if(resolveId){if(!confirm('Mark this review as resolved after your team has addressed it?'))return;const {error}=await db.from('reputation_reviews').update({reply_status:'resolved',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
 });
 $('signOut').addEventListener('click',async()=>{await db.auth.signOut();location.href='./dashboard.html'});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(!session){$('authNotice').classList.remove('hide');return}user=session.user;try{await loadWorkspace();if(new URLSearchParams(location.search).get('google')==='connected'){history.replaceState({},'',location.pathname);$('googleStatus').textContent='Connected';await loadGoogleAccounts()} }catch(err){console.error(err);$('authNotice').classList.remove('hide');$('authNotice').innerHTML='<h2>Could not load reputation workspace</h2><p class="sub">'+esc(err.message)+'</p><a class="btn" href="./dashboard.html">Back to workspace</a>'}})();
