@@ -24,6 +24,12 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate HTML, inline JavaScript and local links
+        run: node scripts/validate-site.mjs
       - name: Prepare static site
         run: |
           mkdir -p _site
