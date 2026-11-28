@@ -19,6 +19,7 @@ The static web application is served from the repository root:
 - Finance and recovery: `finance.html`
 - Team: `team.html`
 - Administration: `admin.html`
+- Reputation management: `reputation.html`
 
 ## Payments backend source
 
