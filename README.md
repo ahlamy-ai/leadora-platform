@@ -53,7 +53,7 @@ The secure integration endpoint is deployed as Supabase Edge Function `google-bu
 
 1. Request and receive Google Business Profile API access for the Google Cloud project, enable the Business Profile Account Management, Business Information and My Business APIs, and configure the OAuth consent screen. Google documents that API access approval is a prerequisite: https://developers.google.com/my-business/content/basic-setup
 2. Create a **Web application** OAuth client. Add this exact authorized redirect URI:
-   `https://abqgzquhuzxggmgqgcdf.supabase.co/functions/v1/google-business-reputation?action=callback`
+   `https://abqgzquhuzxggmgqgcdf.supabase.co/functions/v1/google-business-reputation`
 3. Add these Edge Function secrets in Supabase (never commit their values):
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
