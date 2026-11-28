@@ -9,6 +9,34 @@ LEADORA is a global business growth platform for B2B lead discovery and qualific
 - Outreach and follow-up workflows
 - Recovery of overdue invoices, unanswered quotes, and stalled opportunities
 
-## Status
+## Application
 
-Repository initialized. Application source files and deployment configuration are being migrated and verified.
+The static web application is served from the repository root:
+
+- Landing page: `index.html`
+- Workspace: `dashboard.html`
+- Growth: `growth.html`
+- Finance and recovery: `finance.html`
+- Team: `team.html`
+- Administration: `admin.html`
+
+## Payments backend source
+
+Supabase Edge Function source is kept under `payments/`:
+
+- `payments/paypal-checkout/index.ts`
+- `payments/paypal-subscriptions/index.ts`
+
+These files are source code only. They are not automatically deployed by GitHub Pages; deployment and environment secrets must be configured separately in the LEADORA Supabase project.
+
+## Deployment
+
+Enable GitHub Pages for the `main` branch (root). Expected project-site base URL:
+
+`https://ahlamy-ai.github.io/leadora-platform/`
+
+Review Supabase Auth redirect URLs, CORS origins, and payment return URLs before switching production traffic.
+
+## Migration status
+
+The LEADORA application source has been copied into this independent repository. The original AHLAMY repository remains unchanged as a backup until the new deployment and backend integration are verified.
