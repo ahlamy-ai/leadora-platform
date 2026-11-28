@@ -11,7 +11,7 @@
 <div class="field" style="max-width:420px"><label for="tenantSelect">Business workspace</label><select id="tenantSelect"></select></div>
 <div class="stats"><div class="stat"><small>Locations</small><strong id="locationCount">0</strong></div><div class="stat"><small>Reviews recorded</small><strong id="reviewCount">0</strong></div><div class="stat"><small>Average rating</small><strong id="averageRating">—</strong></div><div class="stat"><small>Needs a response</small><strong id="needsReply">0</strong></div></div>
 <div class="notice"><b>Google connection status:</b> Manual workspace mode. This release stores reviews entered by your team. Live Google Business Profile import and publishing require a verified Google OAuth app, approved API access and location permissions; no live sync is claimed yet. Genuine reviews must never be filtered, suppressed or manipulated.</div>
-<div class="layout">
+<section class="panel" style="margin:16px 0"><div class="reviewHead"><div><h2>Google Business Profile connection</h2><p class="sub">Connect the business owner's Google account, choose its location, and synchronize genuine reviews.</p></div><span class="tag" id="googleStatus">Not connected</span></div><div class="notice">Google OAuth access must be approved for LEADORA's Google Cloud project. Each business owner must authorize their own profile. Publishing a reply is always a separate, explicit action.</div><div class="toolbar"><button class="btn primary" id="googleConnect" type="button">Connect Google account</button><button class="btn" id="googleLoadAccounts" type="button">Load Google accounts</button></div><div class="field" style="margin-top:12px"><label for="googleAccount">Google Business Profile account</label><select id="googleAccount"><option value="">Connect Google first</option></select></div><div class="toolbar"><button class="btn" id="googleLoadLocations" type="button">Load Google locations</button></div><div class="field" style="margin-top:12px"><label for="googleLocation">Google location</label><select id="googleLocation"><option value="">Choose an account first</option></select></div><div class="field"><label for="linkLocalLocation">Link to LEADORA branch</label><select id="linkLocalLocation"></select></div><div class="toolbar"><button class="btn primary" id="googleLinkLocation" type="button">Link selected branch</button><button class="btn" id="googleSync" type="button">Sync reviews</button></div><p class="status" id="googleMessage" aria-live="polite"></p></section><div class="layout">
 <section class="panel"><h2>Review inbox</h2><div class="toolbar"><select id="reviewFilter"><option value="all">All reviews</option><option value="needs_review">Needs response</option><option value="drafted">Draft prepared</option><option value="approved">Approved</option><option value="resolved">Resolved</option></select><select id="locationFilter"><option value="all">All locations</option></select></div><div id="reviews"><div class="empty">Loading reviews…</div></div></section>
 <div>
 <section class="panel"><h2>Add a business location</h2><p class="sub">Register a location to organize feedback by branch.</p><form id="locationForm"><div class="field"><label for="businessName">Business / branch name</label><input id="businessName" maxlength="160" required placeholder="e.g. Northstar Dental — Downtown"></div><div class="field"><label for="businessAddress">Address (optional)</label><input id="businessAddress" maxlength="240" placeholder="Street, city, country"></div><div class="field"><label for="placeId">Google Place ID (optional)</label><input id="placeId" maxlength="200" placeholder="Add later when connected"></div><button class="btn primary" type="submit">Save location</button></form><div id="locations" style="margin-top:12px"></div></section>
@@ -32,7 +32,7 @@ let user=null,tenantId=null,locations=[],reviews=[];
 function note(msg){console.info('[LEADORA Reputation]',msg)}
 function setBusy(form,busy){form.querySelectorAll('button').forEach(b=>b.disabled=busy)}
 function refreshLocationSelects(){
-  const opts=locations.map(l=>'<option value="'+l.id+'">'+esc(l.business_name)+'</option>').join('');
+  const opts=locations.map(l=>'<option value="'+l.id+'">'+esc(l.business_name)+'</option>').join('');\n  if($('linkLocalLocation')) $('linkLocalLocation').innerHTML=opts||'<option value="">Add a LEADORA branch first</option>'; 
   $('reviewLocation').innerHTML=opts||'<option value="">Add a location first</option>';
   $('locationFilter').innerHTML='<option value="all">All locations</option>'+opts;
   $('locations').innerHTML=locations.length?locations.map(l=>'<span class="locationChip">'+esc(l.business_name)+' · '+(l.connection_status==='connected'?'Google connected':'Manual mode')+'</span>').join(''):'<div class="empty">No locations added yet.</div>';
@@ -49,7 +49,25 @@ function renderReviews(){
   return '<article class="review"><div class="reviewHead"><div><b>'+esc(r.reviewer_name||'Customer')+'</b><div class="status">'+esc(locName)+' · '+(r.review_date?new Date(r.review_date).toLocaleDateString():'Date not set')+'</div></div><div class="stars">'+('★'.repeat(r.rating))+('☆'.repeat(5-r.rating))+'</div></div><p>'+esc(r.review_text)+'</p>'+(r.reply_draft?'<div class="notice"><b>Reply draft</b><br>'+esc(r.reply_draft)+'</div>':'')+'<div class="reviewActions"><button class="btn" data-draft="'+r.id+'">Prepare reply</button><button class="btn" data-resolve="'+r.id+'">Mark resolved</button><span class="tag">'+esc(r.reply_status.replace('_',' '))+'</span></div></article>';
  }).join(''):'<div class="empty">No reviews match this view. Add a location and record your first review.</div>';
 }
-async function loadWorkspace(){
+
+async function googleCall(action,payload={}){
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Sign in again');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/google-business-reputation?action='+action,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({tenant_id:tenantId,...payload})});
+ const data=await response.json();if(!response.ok)throw new Error(data.error||'Google integration request failed');return data;
+}
+function googleMessage(message){$('googleMessage').textContent=message}
+async function loadGoogleAccounts(){
+ googleMessage('Loading Google accounts…');const data=await googleCall('accounts');
+ $('googleAccount').innerHTML=(data.accounts||[]).map(a=>'<option value="'+esc(a.name)+'">'+esc(a.accountName||a.name)+'</option>').join('')||'<option value="">No accessible accounts</option>';
+ $('googleStatus').textContent='Connected';googleMessage((data.accounts||[]).length+' Google account(s) found.');
+}
+async function loadGoogleLocations(){
+ const account=$('googleAccount').value;if(!account)throw new Error('Choose a Google account first');
+ googleMessage('Loading locations…');const data=await googleCall('locations',{account_name:account});
+ $('googleLocation').innerHTML=(data.locations||[]).map(l=>'<option value="'+esc(l.name)+'">'+esc(l.title||l.name)+'</option>').join('')||'<option value="">No accessible locations</option>';
+ googleMessage((data.locations||[]).length+' Google location(s) found.');
+}
+\nasync function loadWorkspace(){
  const {data:members,error}=await db.from('tenant_members').select('tenant_id,role,tenants(name)').eq('user_id',user.id);
  if(error)throw error;
  const allowed=(members||[]).filter(m=>['owner','admin'].includes(m.role));
@@ -68,7 +86,13 @@ async function loadData(){
  locations=lr.data||[];reviews=rr.data||[];
  refreshLocationSelects();renderReviews();
 }
-$('tenantSelect').addEventListener('change',async e=>{tenantId=e.target.value;try{await loadData()}catch(err){alert(err.message)}});
+
+$('googleConnect').addEventListener('click',async()=>{try{googleMessage('Preparing secure Google authorization…');const d=await googleCall('start');location.href=d.authorization_url}catch(e){googleMessage(e.message);alert(e.message)}});
+$('googleLoadAccounts').addEventListener('click',async()=>{try{await loadGoogleAccounts()}catch(e){googleMessage(e.message)}});
+$('googleLoadLocations').addEventListener('click',async()=>{try{await loadGoogleLocations()}catch(e){googleMessage(e.message)}});
+$('googleLinkLocation').addEventListener('click',async()=>{try{const localId=$('linkLocalLocation').value,googleName=$('googleLocation').value;if(!localId||!googleName)throw new Error('Choose both a LEADORA branch and a Google location');const {error}=await db.from('reputation_locations').update({google_account_location_name:googleName,connection_status:'connected',updated_at:new Date().toISOString()}).eq('id',localId).eq('tenant_id',tenantId);if(error)throw error;await loadData();googleMessage('Google location linked to the LEADORA branch.')}catch(e){googleMessage(e.message)}});
+$('googleSync').addEventListener('click',async()=>{try{const id=$('linkLocalLocation').value;if(!id)throw new Error('Choose a linked LEADORA branch');googleMessage('Synchronizing reviews…');const d=await googleCall('sync',{location_id:id});await loadData();googleMessage('Synchronized '+d.synced+' reviews.')}catch(e){googleMessage(e.message)}});
+\n$('tenantSelect').addEventListener('change',async e=>{tenantId=e.target.value;try{await loadData()}catch(err){alert(err.message)}});
 $('reviewFilter').addEventListener('change',renderReviews);$('locationFilter').addEventListener('change',renderReviews);
 $('locationForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;setBusy(form,true);
@@ -92,11 +116,11 @@ function prepareDraft(r){
 $('makeDraft').addEventListener('click',()=>prepareDraft({rating:Number($('rating').value)}));
 $('copyDraft').addEventListener('click',async()=>{if(!$('replyOutput').value)return;try{await navigator.clipboard.writeText($('replyOutput').value);$('copyDraft').textContent='Copied'}catch(e){$('replyOutput').select();document.execCommand('copy');$('copyDraft').textContent='Copied'}});
 $('reviews').addEventListener('click',async e=>{
- const draftId=e.target.dataset.draft,resolveId=e.target.dataset.resolve;if(!draftId&&!resolveId)return;
- const r=reviews.find(x=>x.id===(draftId||resolveId));if(!r)return;
+ const draftId=e.target.dataset.draft,resolveId=e.target.dataset.resolve,publishId=e.target.dataset.publish;if(!draftId&&!resolveId&&!publishId)return;
+ const r=reviews.find(x=>x.id===(draftId||resolveId||publishId));if(!r)return;
  if(draftId){$('tone').value='warm';$('replyContext').value='';prepareDraft(r);const reply=$('replyOutput').value;const {error}=await db.from('reputation_reviews').update({reply_draft:reply,reply_status:'drafted',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
- if(resolveId){if(!confirm('Mark this review as resolved after your team has addressed it?'))return;const {error}=await db.from('reputation_reviews').update({reply_status:'resolved',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
+ if(publishId){if(!r.reply_draft){alert('Prepare a reply draft first');return}if(!confirm('Publish this reply to the connected Google Business Profile?'))return;try{await googleCall('reply',{review_id:r.id,reply:r.reply_draft});await loadData();googleMessage('Reply published to Google.')}catch(err){alert(err.message)}}\n if(resolveId){if(!confirm('Mark this review as resolved after your team has addressed it?'))return;const {error}=await db.from('reputation_reviews').update({reply_status:'resolved',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
 });
 $('signOut').addEventListener('click',async()=>{await db.auth.signOut();location.href='./dashboard.html'});
-(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){$('authNotice').classList.remove('hide');return}user=session.user;try{await loadWorkspace()}catch(err){console.error(err);$('authNotice').classList.remove('hide');$('authNotice').innerHTML='<h2>Could not load reputation workspace</h2><p class="sub">'+esc(err.message)+'</p><a class="btn" href="./dashboard.html">Back to workspace</a>'}})();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){$('authNotice').classList.remove('hide');return}user=session.user;try{await loadWorkspace();if(new URLSearchParams(location.search).get('google')==='connected'){history.replaceState({},'',location.pathname);$('googleStatus').textContent='Connected';await loadGoogleAccounts()} }catch(err){console.error(err);$('authNotice').classList.remove('hide');$('authNotice').innerHTML='<h2>Could not load reputation workspace</h2><p class="sub">'+esc(err.message)+'</p><a class="btn" href="./dashboard.html">Back to workspace</a>'}})();
 </script></body></html>
