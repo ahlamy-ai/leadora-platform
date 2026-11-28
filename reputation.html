@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>LEADORA — Reputation</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111d30;--line:#293b57;--ink:#f5f8ff;--muted:#9eacc3;--mint:#7debd4;--blue:#9bb7ff;--gold:#ffc879;--red:#ff9999}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1b3557 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}.shell{max-width:1400px;margin:auto;padding:26px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{font-weight:900;letter-spacing:.14em}.brand span{color:var(--mint)}a{color:var(--blue);text-decoration:none}.muted,.sub{color:var(--muted);font-size:13px}.pill{border:1px solid #7debd455;border-radius:99px;color:var(--mint);padding:5px 10px;font-size:11px}.hero{padding:24px 0 8px}.hero h1{font-size:clamp(27px,4vw,40px);line-height:1.1;margin:6px 0 10px}.hero p{max-width:720px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.stat,.panel{background:linear-gradient(145deg,#14233a,#0d1727);border:1px solid var(--line);border-radius:16px}.stat{padding:17px}.stat small{display:block;color:var(--muted);font-weight:700}.stat strong{font-size:30px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:16px}.panel{padding:19px;min-width:0}.panel h2{font-size:17px;margin:0 0 12px}.field{display:grid;gap:5px;margin-bottom:11px}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0a1423;border:1px solid #2a3c57;border-radius:9px;color:var(--ink);padding:10px 11px;outline:none}textarea{min-height:95px;resize:vertical}.btn{border:1px solid var(--line);background:#1a2a44;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:750;cursor:pointer}.primary{background:linear-gradient(110deg,var(--blue),var(--mint));color:#09111e;border:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.notice{border:1px solid #d8c18a66;background:#d8c18a12;color:#e7d7aa;border-radius:12px;padding:12px 14px;font-size:12px;margin:14px 0}.review{border-top:1px solid var(--line);padding:14px 0}.review:first-child{border-top:0}.reviewHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.stars{color:var(--gold);letter-spacing:2px}.tag{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--mint)}.review p{margin:8px 0;color:#d7e1f1;white-space:pre-wrap}.empty{color:var(--muted);padding:20px 0}.hide{display:none!important}.locationChip{display:inline-block;background:#0a1423;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin:4px 5px 4px 0;font-size:12px}.status{font-size:11px;color:var(--muted)}.reviewActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.reviewActions button{font-size:11px;padding:6px 9px}.footer{color:var(--muted);font-size:12px;margin-top:20px}@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:600px){.shell{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:25px}.panel{padding:15px}}
+</style></head><body>
+<main class="shell">
+<header class="top"><div><div class="brand">LEADORA <span>/ REPUTATION</span></div><div class="sub">Customer feedback, review insights and thoughtful responses.</div></div><div class="toolbar"><a class="btn" href="./dashboard.html">← Workspace</a><button class="btn" id="signOut">Sign out</button></div></header>
+<section class="hero"><div class="pill">REPUTATION MANAGEMENT</div><h1>Turn customer feedback into trust.</h1><p>Manage business locations, record customer reviews, prepare respectful replies and track recurring service issues across your branches.</p></section>
+<section id="authNotice" class="panel"><h2>Workspace access required</h2><p class="sub">Sign in to your LEADORA account from the main workspace, then return here.</p><a class="btn primary" href="./dashboard.html">Open sign in</a></section>
+<div id="app" class="hide">
+<div class="field" style="max-width:420px"><label for="tenantSelect">Business workspace</label><select id="tenantSelect"></select></div>
+<div class="stats"><div class="stat"><small>Locations</small><strong id="locationCount">0</strong></div><div class="stat"><small>Reviews recorded</small><strong id="reviewCount">0</strong></div><div class="stat"><small>Average rating</small><strong id="averageRating">—</strong></div><div class="stat"><small>Needs a response</small><strong id="needsReply">0</strong></div></div>
+<div class="notice"><b>Google connection status:</b> Manual workspace mode. This release stores reviews entered by your team. Live Google Business Profile import and publishing require a verified Google OAuth app, approved API access and location permissions; no live sync is claimed yet. Genuine reviews must never be filtered, suppressed or manipulated.</div>
+<div class="layout">
+<section class="panel"><h2>Review inbox</h2><div class="toolbar"><select id="reviewFilter"><option value="all">All reviews</option><option value="needs_review">Needs response</option><option value="drafted">Draft prepared</option><option value="approved">Approved</option><option value="resolved">Resolved</option></select><select id="locationFilter"><option value="all">All locations</option></select></div><div id="reviews"><div class="empty">Loading reviews…</div></div></section>
+<div>
+<section class="panel"><h2>Add a business location</h2><p class="sub">Register a location to organize feedback by branch.</p><form id="locationForm"><div class="field"><label for="businessName">Business / branch name</label><input id="businessName" maxlength="160" required placeholder="e.g. Northstar Dental — Downtown"></div><div class="field"><label for="businessAddress">Address (optional)</label><input id="businessAddress" maxlength="240" placeholder="Street, city, country"></div><div class="field"><label for="placeId">Google Place ID (optional)</label><input id="placeId" maxlength="200" placeholder="Add later when connected"></div><button class="btn primary" type="submit">Save location</button></form><div id="locations" style="margin-top:12px"></div></section>
+<section class="panel" style="margin-top:15px"><h2>Record a customer review</h2><p class="sub">Add feedback received through Google or another verified channel.</p><form id="reviewForm"><div class="field"><label for="reviewLocation">Business location</label><select id="reviewLocation" required></select></div><div class="field"><label for="reviewer">Reviewer name (optional)</label><input id="reviewer" maxlength="120" placeholder="Customer name"></div><div class="field"><label for="rating">Rating</label><select id="rating"><option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option><option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option></select></div><div class="field"><label for="reviewText">Review text</label><textarea id="reviewText" maxlength="5000" placeholder="Paste the customer's genuine feedback…" required></textarea></div><div class="field"><label for="reviewDate">Review date</label><input id="reviewDate" type="date"></div><button class="btn primary" type="submit">Save review</button></form></section>
+<section class="panel" style="margin-top:15px"><h2>Reply draft assistant</h2><p class="sub">Create a starting point for a human-reviewed response.</p><div class="field"><label for="tone">Response tone</label><select id="tone"><option value="warm">Warm and appreciative</option><option value="professional">Professional</option><option value="apology">Apologetic and solution-focused</option></select></div><div class="field"><label for="replyContext">What should the reply address?</label><textarea id="replyContext" placeholder="Briefly describe the issue or the detail to acknowledge…"></textarea></div><button class="btn" id="makeDraft" type="button">Prepare reply draft</button><div class="field" style="margin-top:12px"><label for="replyOutput">Draft (review before use)</label><textarea id="replyOutput" placeholder="Your response draft will appear here…"></textarea></div><div class="toolbar"><button class="btn" id="copyDraft" type="button">Copy draft</button></div></section>
+</div></div>
+</div>
+<footer class="footer">LEADORA · Reputation workspace. Customer feedback stays within its authorized business workspace.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://abqgzquhuzxggmgqgcdf.supabase.co';
+const SUPABASE_KEY='sb_publishable_RmagoXH40PU_PJluswRFHg_xqY3jkPi';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,tenantId=null,locations=[],reviews=[];
+function note(msg){console.info('[LEADORA Reputation]',msg)}
+function setBusy(form,busy){form.querySelectorAll('button').forEach(b=>b.disabled=busy)}
+function refreshLocationSelects(){
+  const opts=locations.map(l=>'<option value="'+l.id+'">'+esc(l.business_name)+'</option>').join('');
+  $('reviewLocation').innerHTML=opts||'<option value="">Add a location first</option>';
+  $('locationFilter').innerHTML='<option value="all">All locations</option>'+opts;
+  $('locations').innerHTML=locations.length?locations.map(l=>'<span class="locationChip">'+esc(l.business_name)+' · '+(l.connection_status==='connected'?'Google connected':'Manual mode')+'</span>').join(''):'<div class="empty">No locations added yet.</div>';
+}
+function renderReviews(){
+ const filter=$('reviewFilter').value,loc=$('locationFilter').value;
+ const shown=reviews.filter(r=>(filter==='all'||r.reply_status===filter)&&(loc==='all'||r.location_id===loc));
+ $('reviewCount').textContent=reviews.length;
+ $('locationCount').textContent=locations.length;
+ $('averageRating').textContent=reviews.length?(reviews.reduce((n,r)=>n+Number(r.rating),0)/reviews.length).toFixed(1)+' ★':'—';
+ $('needsReply').textContent=reviews.filter(r=>['needs_review','drafted'].includes(r.reply_status)).length;
+ $('reviews').innerHTML=shown.length?shown.map(r=>{
+  const locName=locations.find(l=>l.id===r.location_id)?.business_name||'Business location';
+  return '<article class="review"><div class="reviewHead"><div><b>'+esc(r.reviewer_name||'Customer')+'</b><div class="status">'+esc(locName)+' · '+(r.review_date?new Date(r.review_date).toLocaleDateString():'Date not set')+'</div></div><div class="stars">'+('★'.repeat(r.rating))+('☆'.repeat(5-r.rating))+'</div></div><p>'+esc(r.review_text)+'</p>'+(r.reply_draft?'<div class="notice"><b>Reply draft</b><br>'+esc(r.reply_draft)+'</div>':'')+'<div class="reviewActions"><button class="btn" data-draft="'+r.id+'">Prepare reply</button><button class="btn" data-resolve="'+r.id+'">Mark resolved</button><span class="tag">'+esc(r.reply_status.replace('_',' '))+'</span></div></article>';
+ }).join(''):'<div class="empty">No reviews match this view. Add a location and record your first review.</div>';
+}
+async function loadWorkspace(){
+ const {data:members,error}=await db.from('tenant_members').select('tenant_id,role,tenants(name)').eq('user_id',user.id);
+ if(error)throw error;
+ const allowed=(members||[]).filter(m=>['owner','admin'].includes(m.role));
+ if(!allowed.length){$('app').classList.add('hide');$('authNotice').classList.remove('hide');$('authNotice').innerHTML='<h2>Administrator access required</h2><p class="sub">This module currently requires an owner or admin role in the selected workspace.</p><a class="btn" href="./dashboard.html">Back to workspace</a>';return}
+ $('tenantSelect').innerHTML=allowed.map(m=>'<option value="'+m.tenant_id+'">'+esc(m.tenants?.name||'Business workspace')+'</option>').join('');
+ tenantId=allowed[0].tenant_id;
+ $('app').classList.remove('hide');$('authNotice').classList.add('hide');
+ await loadData();
+}
+async function loadData(){
+ const [lr,rr]=await Promise.all([
+  db.from('reputation_locations').select('*').eq('tenant_id',tenantId).order('created_at',{ascending:false}),
+  db.from('reputation_reviews').select('*').eq('tenant_id',tenantId).order('review_date',{ascending:false})
+ ]);
+ if(lr.error)throw lr.error;if(rr.error)throw rr.error;
+ locations=lr.data||[];reviews=rr.data||[];
+ refreshLocationSelects();renderReviews();
+}
+$('tenantSelect').addEventListener('change',async e=>{tenantId=e.target.value;try{await loadData()}catch(err){alert(err.message)}});
+$('reviewFilter').addEventListener('change',renderReviews);$('locationFilter').addEventListener('change',renderReviews);
+$('locationForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;setBusy(form,true);
+ try{const {error}=await db.from('reputation_locations').insert({tenant_id:tenantId,created_by:user.id,business_name:$('businessName').value.trim(),address:$('businessAddress').value.trim()||null,google_place_id:$('placeId').value.trim()||null});if(error)throw error;form.reset();await loadData()}
+ catch(err){alert('Could not save location: '+err.message)}finally{setBusy(form,false)}
+});
+$('reviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;setBusy(form,true);
+ try{const {error}=await db.from('reputation_reviews').insert({tenant_id:tenantId,location_id:$('reviewLocation').value,created_by:user.id,reviewer_name:$('reviewer').value.trim()||null,rating:Number($('rating').value),review_text:$('reviewText').value.trim(),review_date:$('reviewDate').value?new Date($('reviewDate').value+'T12:00:00').toISOString():null,reply_status:'needs_review',source:'manual'});if(error)throw error;form.reset();await loadData()}
+ catch(err){alert('Could not save review: '+err.message)}finally{setBusy(form,false)}
+});
+function prepareDraft(r){
+ const tone=$('tone').value,ctx=$('replyContext').value.trim();
+ let base=r.rating>=4?'Thank you for taking the time to share your experience. We’re delighted to hear your feedback and appreciate your support.':'Thank you for bringing this to our attention. We’re sorry your experience did not meet expectations.';
+ if(tone==='professional')base=r.rating>=4?'Thank you for your feedback. We appreciate your business and are pleased to know about your positive experience.':'Thank you for your feedback. We take concerns seriously and would welcome the opportunity to understand what happened.';
+ if(tone==='apology')base='Thank you for letting us know. We sincerely apologize that your experience fell short of expectations. We would appreciate the opportunity to investigate and make things right.';
+ if(ctx)base+=' '+ctx;
+ base+=' Please contact our team directly so we can follow up with you. We appreciate the opportunity to improve.';
+ $('replyOutput').value=base;
+}
+$('makeDraft').addEventListener('click',()=>prepareDraft({rating:Number($('rating').value)}));
+$('copyDraft').addEventListener('click',async()=>{if(!$('replyOutput').value)return;try{await navigator.clipboard.writeText($('replyOutput').value);$('copyDraft').textContent='Copied'}catch(e){$('replyOutput').select();document.execCommand('copy');$('copyDraft').textContent='Copied'}});
+$('reviews').addEventListener('click',async e=>{
+ const draftId=e.target.dataset.draft,resolveId=e.target.dataset.resolve;if(!draftId&&!resolveId)return;
+ const r=reviews.find(x=>x.id===(draftId||resolveId));if(!r)return;
+ if(draftId){$('tone').value='warm';$('replyContext').value='';prepareDraft(r);const reply=$('replyOutput').value;const {error}=await db.from('reputation_reviews').update({reply_draft:reply,reply_status:'drafted',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
+ if(resolveId){if(!confirm('Mark this review as resolved after your team has addressed it?'))return;const {error}=await db.from('reputation_reviews').update({reply_status:'resolved',updated_at:new Date().toISOString()}).eq('id',r.id).eq('tenant_id',tenantId);if(error){alert(error.message);return}await loadData()}
+});
+$('signOut').addEventListener('click',async()=>{await db.auth.signOut();location.href='./dashboard.html'});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(!session){$('authNotice').classList.remove('hide');return}user=session.user;try{await loadWorkspace()}catch(err){console.error(err);$('authNotice').classList.remove('hide');$('authNotice').innerHTML='<h2>Could not load reputation workspace</h2><p class="sub">'+esc(err.message)+'</p><a class="btn" href="./dashboard.html">Back to workspace</a>'}})();
+</script></body></html>
