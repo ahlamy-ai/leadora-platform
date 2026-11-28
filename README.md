@@ -31,11 +31,11 @@ These files are source code only. They are not automatically deployed by GitHub 
 
 ## Deployment
 
-Enable GitHub Pages for the `main` branch (root). Expected project-site base URL:
+Enable GitHub Pages in repository Settings → Pages and select **GitHub Actions** as the build source. The workflow in `.github/workflows/pages.yml` publishes the static HTML files. Expected project-site base URL:
 
 `https://ahlamy-ai.github.io/leadora-platform/`
 
-Review Supabase Auth redirect URLs, CORS origins, and payment return URLs before switching production traffic.
+In the LEADORA Supabase project, set the Auth Site URL to `https://ahlamy-ai.github.io/leadora-platform/` and allow `https://ahlamy-ai.github.io/leadora-platform/**` as a redirect URL. The payment Edge Function has been updated to return customers to the new project path; its CORS origin remains `https://ahlamy-ai.github.io` because GitHub Pages project sites share that origin.
 
 ## Migration status
 
