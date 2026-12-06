@@ -44,6 +44,8 @@ The LEADORA application source has been copied into this independent repository.
 
 ## Reputation management
 
+- `social-growth.html` — planned creator, influencer and promotion-partner campaign enquiry page.
+- `docs/social-growth-research.md` — market research, supplier verification, risks and zero-budget validation plan.
 - `reputation.html` provides a tenant-scoped review inbox, branch/location registry, rating summaries, and human-reviewed reply drafts.
 - Supabase tables `reputation_locations` and `reputation_reviews` store records with tenant membership RLS and owner/admin write controls.
 - The current release is manual-entry mode. Live Google Business Profile review import and reply publishing are **not enabled** until a Google OAuth application, API access, scopes, and secure token handling are configured and tested.
