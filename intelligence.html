@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d18"><title>LEADORA — Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111d30;--line:#2a3d58;--ink:#f5f8ff;--muted:#a1afc5;--mint:#7debd4;--blue:#9bb7ff;--gold:#e8c987;--red:#ff9b9b;--purple:#c5a4ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1b3557 0,transparent 35%),var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1400px;margin:auto;padding:26px 20px}.top,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top{border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:900;letter-spacing:.13em}.brand span{color:var(--mint)}.muted,small{color:var(--muted)}a{color:var(--blue);text-decoration:none}.btn{padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:#1b2d48;color:var(--ink);font-weight:750;cursor:pointer}.primary{background:linear-gradient(110deg,var(--blue),var(--mint));color:#07111c;border:0}.panel,.stat{background:linear-gradient(145deg,#14233a,#0d1727);border:1px solid var(--line);border-radius:15px;padding:18px}.auth{max-width:440px;margin:60px auto}.auth h1{margin-top:0}input,select{width:100%;padding:11px;margin:5px 0 12px;background:#091321;color:var(--ink);border:1px solid var(--line);border-radius:9px;font:inherit}.field label{display:block;color:var(--muted);font-size:12px;font-weight:700}.hide{display:none!important}.msg{margin-top:12px;color:var(--gold);white-space:pre-wrap}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.stat small{display:block;font-weight:750}.stat strong{display:block;font-size:30px;margin-top:7px}.stat span{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.panel h2{font-size:17px;margin:0 0 12px}.signal{padding:12px 0;border-top:1px solid var(--line)}.signal:first-child{border-top:0}.signal b{display:block}.pill{display:inline-block;border:1px solid #7debd466;color:var(--mint);border-radius:30px;padding:3px 8px;font-size:11px}.pill.high{border-color:#ff9b9b77;color:var(--red)}.pill.medium{border-color:#e8c98777;color:var(--gold)}.leadrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.leadrow:first-child{border-top:0}.leadrow strong{display:block}.leadrow small{display:block}.score{font-size:22px;font-weight:850;text-align:right}.bar{height:6px;background:#263751;border-radius:20px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint))}.empty{padding:18px 0;color:var(--muted)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters select{width:auto;min-width:150px;margin:0}.foot{padding:22px 0;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){main{padding:17px 12px}.stat{padding:13px}.stat strong{font-size:24px}.leadrow{grid-template-columns:1fr auto}}
+</style></head><body><main>
+<header class="top"><div><div class="brand">LEADORA / <span>INTELLIGENCE</span></div><div class="muted">Lead health · Priority signals · Recommended next actions</div></div><div class="toolbar"><a class="btn" href="./dashboard.html">Workspace</a><button id="refresh" class="btn hide">Refresh data</button><button id="logout" class="btn hide">Sign out</button></div></header>
+<section id="login" class="panel auth"><h1>Sign in to LEADORA</h1><p class="muted">Your intelligence view uses the leads and follow-ups already available in your workspace.</p><div class="field"><label for="email">Business email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div><button id="signin" class="btn primary">Sign in</button><div id="loginMsg" class="msg" role="status"></div></section>
+<section id="app" class="hide">
+<div class="toolbar"><div><b id="welcome">Your opportunity overview</b><div class="muted" id="updated">Loading workspace data…</div></div><span class="pill">PRIVATE WORKSPACE DATA</span></div>
+<div class="stats"><div class="stat"><small>Open opportunities</small><strong id="openCount">0</strong><span>Not won or lost</span></div><div class="stat"><small>High-priority leads</small><strong id="highCount">0</strong><span>Need attention soon</span></div><div class="stat"><small>Overdue follow-ups</small><strong id="overdueCount">0</strong><span>Past their due date</span></div><div class="stat"><small>Qualified leads</small><strong id="qualifiedCount">0</strong><span>Marked qualified</span></div></div>
+<div class="grid"><section class="panel"><div class="toolbar"><h2>Priority opportunities</h2><div class="filters"><select id="priorityFilter" aria-label="Filter priority"><option value="all">All priorities</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select><select id="statusFilter" aria-label="Filter status"><option value="open">Open only</option><option value="all">All statuses</option></select></div></div><div id="leadList" class="empty">Loading…</div></section>
+<aside class="panel"><h2>What needs attention</h2><div id="signals"><div class="empty">Analysing your workspace…</div></div><h2 style="margin-top:22px">Pipeline health</h2><div id="pipelineHealth"></div></aside></div>
+<div class="panel" style="margin-top:14px"><h2>How the priority score works</h2><p class="muted">A transparent rules-based indicator, not a prediction or guarantee. It considers lead status, contact details, follow-up dates and how long a record has been inactive. You can always use your own judgement.</p><div class="muted">Scores are calculated in this browser from records your account is already allowed to access. LEADORA does not send messages or change records from this page.</div></div>
+</section><footer class="foot">LEADORA · Opportunity intelligence · Human decision-making stays in control</footer></main>
+<script>
+(()=>{
+const URL='https://abqgzquhuzxggmgqgcdf.supabase.co',KEY='sb_publishable_RmagoXH40PU_PJluswRFHg_xqY3jkPi';
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let session=null,leads=[],followups=[],scored=[];
+const day=86400000;
+function showLogin(){ $('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('logout').classList.add('hide') }
+function showApp(){ $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('logout').classList.remove('hide') }
+function analyse(lead){
+ const now=Date.now(),active=followups.filter(f=>f.lead_id===lead.id&&!f.completed_at),overdue=active.filter(f=>f.due_at&&new Date(f.due_at).getTime()<now);
+ const last=new Date(lead.updated_at||lead.created_at||now).getTime(),inactiveDays=Math.max(0,Math.floor((now-last)/day));
+ let score=55,reasons=[];
+ if(lead.status==='qualified'){score+=18;reasons.push('Qualified opportunity')}
+ else if(lead.status==='contacted'){score+=8;reasons.push('Contact has been started')}
+ else if(lead.status==='new'){score+=4;reasons.push('New opportunity')}
+ if(lead.email||lead.phone){score+=8}else{score-=18;reasons.push('No email or phone recorded')}
+ if(lead.company){score+=5}else{score-=5;reasons.push('Company name missing')}
+ if(overdue.length){score+=15;reasons.push(overdue.length+' overdue follow-up(s)')}
+ else if(active.length){score+=10;reasons.push('Follow-up scheduled')}
+ else if(!['won','lost'].includes(lead.status)){score-=12;reasons.push('No open follow-up')}
+ if(inactiveDays>=14){score-=18;reasons.push('Inactive for '+inactiveDays+' days')}
+ else if(inactiveDays>=7){score-=9;reasons.push('No update for '+inactiveDays+' days')}
+ score=Math.max(0,Math.min(100,score));
+ const priority=score>=70?'high':score>=45?'medium':'low';
+ let action='Review the record and decide whether to contact this lead';
+ if(overdue.length)action='Complete the overdue follow-up';
+ else if(!lead.email&&!lead.phone)action='Add a valid business contact method';
+ else if(!active.length&& !['won','lost'].includes(lead.status))action='Schedule the next follow-up';
+ else if(inactiveDays>=7)action='Review the opportunity and update its status';
+ else if(lead.status==='new')action='Qualify the lead and record the next step';
+ return {...lead,score,priority,reasons,action,overdue:overdue.length,inactiveDays,active:active.length};
+}
+function render(){
+ scored=leads.map(analyse).filter(x=>!['won','lost'].includes(x.status)||$('statusFilter').value==='all').sort((a,b)=>b.score-a.score);
+ $('openCount').textContent=leads.filter(x=>!['won','lost'].includes(x.status)).length;
+ $('highCount').textContent=scored.filter(x=>x.priority==='high'&&!['won','lost'].includes(x.status)).length;
+ $('overdueCount').textContent=followups.filter(f=>!f.completed_at&&f.due_at&&new Date(f.due_at).getTime()<Date.now()).length;
+ $('qualifiedCount').textContent=leads.filter(x=>x.status==='qualified').length;
+ const p=$('priorityFilter').value,shown=scored.filter(x=>p==='all'||x.priority===p);
+ $('leadList').innerHTML=shown.length?shown.map(x=>'<article class="leadrow"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.company||'Company not recorded')+' · '+esc(x.status)+' · '+esc(x.action)+'</small><div class="bar"><i style="width:'+x.score+'%"></i></div><small>'+esc(x.reasons.join(' · ')||'No risk signals detected')+'</small></div><div><div class="score">'+x.score+'</div><span class="pill '+x.priority+'">'+x.priority+'</span></div></article>').join(''):'<div class="empty">No matching opportunities. Add leads in your workspace to see insights.</div>';
+ const urgent=scored.filter(x=>x.overdue||x.inactiveDays>=14||(!x.email&&!x.phone)).slice(0,6);
+ $('signals').innerHTML=urgent.length?urgent.map(x=>'<div class="signal"><b>'+esc(x.name)+'</b><span class="pill '+(x.overdue?'high':'medium')+'">'+(x.overdue?'Overdue follow-up':x.inactiveDays>=14?'Inactive opportunity':'Missing contact details')+'</span><div class="muted">'+esc(x.action)+'</div></div>').join(''):'<div class="empty">No urgent signals found in the current records.</div>';
+ const stages=[['New','new'],['Contacted','contacted'],['Qualified','qualified'],['Won','won'],['Lost','lost']],total=leads.length;
+ $('pipelineHealth').innerHTML=stages.map(([label,key])=>{const n=leads.filter(x=>x.status===key).length,w=total?Math.round(n/total*100):0;return '<div style="margin:12px 0"><div class="toolbar"><span>'+label+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+w+'%"></i></div></div>'}).join('');
+ $('updated').textContent='Updated '+new Date().toLocaleString()+' · '+leads.length+' lead records analysed';
+}
+async function load(){
+ $('updated').textContent='Loading your workspace data…';
+ const [l,f]=await Promise.all([db.from('leads').select('id,name,email,phone,company,status,notes,next_follow_up_at,created_at,updated_at').order('updated_at',{ascending:false}),db.from('followups').select('id,lead_id,due_at,note,completed_at,created_at').order('due_at',{ascending:true})]);
+ if(l.error||f.error){$('updated').textContent='Could not load workspace data: '+(l.error?.message||f.error?.message);return}
+ leads=l.data||[];followups=f.data||[];render();
+}
+$('signin').onclick=async()=>{ $('loginMsg').textContent='';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}session=data.session;showApp();await load()};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('signin').click()});
+$('refresh').onclick=load;$('priorityFilter').onchange=render;$('statusFilter').onchange=render;
+$('logout').onclick=async()=>{await db.auth.signOut();session=null;leads=[];followups=[];showLogin()};
+db.auth.onAuthStateChange((event,s)=>{session=s;if(event==='SIGNED_OUT')showLogin();else if(s){showApp();load()}});
+db.auth.getSession().then(({data})=>{session=data.session;if(session){showApp();load()}else showLogin()});
+})();
+</script></body></html>
